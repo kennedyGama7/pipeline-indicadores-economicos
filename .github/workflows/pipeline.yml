@@ -1,0 +1,29 @@
+# Roda o pipeline sozinho todo dia 5 (o IPCA do mês anterior já saiu)
+# e salva no repositório os dados e o relatório atualizados.
+name: Atualizar indicadores
+
+on:
+  schedule:
+    - cron: "0 12 5 * *"   # dia 5 de cada mês, 12h UTC (9h em Brasília)
+  workflow_dispatch:        # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write           # permite salvar (commit) os arquivos gerados
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python pipeline.py
+      - name: Salvar dados e relatório no repositório
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados relatorio
+          git commit -m "dados: atualização automática dos indicadores" || echo "Nada mudou"
+          git push
